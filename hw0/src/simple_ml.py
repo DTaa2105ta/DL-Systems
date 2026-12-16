@@ -123,7 +123,54 @@ def softmax_regression_epoch(X, y, theta, lr = 0.1, batch=100):
         None
     """
     ### BEGIN YOUR CODE
-    pass
+    # - Number of samples (m)
+    # - Number of input features (n)
+    # - Number of classes (k)
+    # - theta (input_dim, num_classes) (n, k)
+    m, n = X.shape[0], X.shape[1]
+    k = theta.shape[1]
+    # TODO 2: Iterate through minibatches without shuffling
+    # Hint: range(start, stop, step)
+    for i in range(0, m, batch):
+        # TODO 2.1: Slice X and y for the current minibatch
+        # X_batch: (b, n)
+        # y_batch: (b,)
+        # b = actual number of samples in this minibatch
+        X_batch = X[i:i+batch]
+        y_batch = y[i:i+batch]
+        b = X_batch.shape[0]
+        # TODO 3: Forward pass — compute logits
+        # Shape: (b, k)
+        logits = np.matmul(X_batch, theta)
+        logits -= np.max(logits, axis=1, keepdims=True)
+        # TODO 4: Compute softmax probabilities Z
+        # TODO 4.1: Improve numerical stability (optional)
+        # TODO 4.2: Apply exponential
+        Z = np.exp(logits)
+        # TODO 4.3: Normalize along each row
+        # Hint: axis, keepdims, broadcasting
+        # Shape: (b, k)
+        Z = Z / np.sum(Z, axis=1, keepdims=True)
+
+        # TODO 5: Convert ground-truth labels to one-hot matrix I_y
+        # Hint: np.eye() or advanced indexing
+        # Shape: (b, k)
+        I_y = np.zeros((b, k))
+        I_y[np.arange(b), y_batch] = 1
+        # TODO 6: Compute prediction residual (Z - I_y)
+        # Shape: (b, k)
+        residual = Z - I_y
+        # TODO 7: Compute the average gradient of the minibatch
+        # Hint: transpose, matrix multiplication
+        # Shape: (n, k)
+        # Remember: actual batch size may differ from `batch`
+        grad = (1/b) * np.matmul(X_batch.T, residual)
+        # TODO 8: Update theta in-place using gradient descent
+        # Hint: learning rate and augmented assignment
+        print("Gradient:", grad)
+        print("Theta before:", theta)
+        theta -= lr *grad
+        print("Theta after:", theta)
     ### END YOUR CODE
 
 
